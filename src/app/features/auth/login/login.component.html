@@ -1,0 +1,32 @@
+<div class="auth-wrapper">
+  <form class="auth-card card" [formGroup]="form" (ngSubmit)="submit()">
+    <h2>Welcome back</h2>
+    <p class="subtitle">Log in to your finance tracker</p>
+
+    <div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" formControlName="email" placeholder="you@example.com" />
+      <span class="error-text" *ngIf="form.get('email')?.touched && form.get('email')?.invalid">
+        Please enter a valid email.
+      </span>
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" formControlName="password" placeholder="••••••••" />
+      <span class="error-text" *ngIf="form.get('password')?.touched && form.get('password')?.invalid">
+        Password is required.
+      </span>
+    </div>
+
+    <button class="btn btn-primary" type="submit" [disabled]="loading" style="width: 100%; justify-content: center;">
+      {{ loading ? 'Logging in...' : 'Log In' }}
+    </button>
+
+    <p class="switch-link">
+      Don't have an account? <a routerLink="/register">Sign up</a>
+    </p>
+  </form>
+</div>

@@ -1,0 +1,179 @@
+<div class="page-header">
+  <div>
+    <h1>Transactions</h1>
+    <p>Track your income and expenses</p>
+  </div>
+  <button class="btn btn-primary" (click)="openCreate()">+ New Transaction</button>
+</div>
+
+<div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+<div class="card" style="margin-bottom: 1rem;">
+  <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap: 0.75rem;">
+    <div class="form-group" style="margin:0;">
+      <label>Type</label>
+      <select [(ngModel)]="filters.type" [ngModelOptions]="{standalone: true}">
+        <option value="">All</option>
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Category</label>
+      <select [(ngModel)]="filters.category_id" [ngModelOptions]="{standalone: true}">
+        <option value="">All</option>
+        <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Payment Mode</label>
+      <select [(ngModel)]="filters.payment_mode" [ngModelOptions]="{standalone: true}">
+        <option value="">All</option>
+        <option *ngFor="let m of paymentModes" [value]="m">{{ m }}</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Keyword</label>
+      <input type="text" [(ngModel)]="filters.keyword" [ngModelOptions]="{standalone: true}" placeholder="Search description..." />
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>From Date</label>
+      <input type="date" [(ngModel)]="filters.from_date" [ngModelOptions]="{standalone: true}" />
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>To Date</label>
+      <input type="date" [(ngModel)]="filters.to_date" [ngModelOptions]="{standalone: true}" />
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Min Amount</label>
+      <input type="number" [(ngModel)]="filters.min_amount" [ngModelOptions]="{standalone: true}" />
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label>Max Amount</label>
+      <input type="number" [(ngModel)]="filters.max_amount" [ngModelOptions]="{standalone: true}" />
+    </div>
+  </div>
+  <div style="display:flex; gap: 0.5rem; margin-top: 1rem;">
+    <button class="btn btn-primary btn-sm" (click)="applyFilters()">Apply Filters</button>
+    <button class="btn btn-secondary btn-sm" (click)="resetFilters()">Reset</button>
+  </div>
+</div>
+
+<div class="card">
+  <table *ngIf="!loading; else loadingTpl">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Category</th>
+        <th>Type</th>
+        <th>Amount</th>
+        <th>Payment</th>
+        <th>Description</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let txn of transactions">
+        <td>{{ txn.transaction_date }}</td>
+        <td>{{ txn.category.name }}</td>
+        <td>
+          <span class="badge" [class.badge-income]="txn.type === 'income'" [class.badge-expense]="txn.type === 'expense'">
+            {{ txn.type }}
+          </span>
+        </td>
+        <td [style.color]="txn.type === 'income' ? 'var(--success)' : 'var(--danger)'" style="font-weight:600;">
+          {{ txn.type === 'income' ? '+' : '-' }}{{ txn.amount | number: '1.2-2' }}
+        </td>
+        <td>{{ txn.payment_mode }}</td>
+        <td>{{ txn.description || '—' }}</td>
+        <td>
+          <button class="btn btn-secondary btn-sm" (click)="openEdit(txn)">Edit</button>
+          <button class="btn btn-danger btn-sm" (click)="remove(txn)" style="margin-left: 6px;">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="transactions.length === 0">
+        <td colspan="7" style="text-align:center; color: var(--muted); padding: 2rem;">
+          No transactions found.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <ng-template #loadingTpl>
+    <p style="color: var(--muted);">Loading transactions...</p>
+  </ng-template>
+
+  <div *ngIf="pagination" style="display:flex; justify-content: space-between; align-items:center; margin-top: 1rem;">
+    <span style="color: var(--muted); font-size: 0.85rem;">
+      Page {{ pagination.current_page }} of {{ pagination.last_page }} ({{ pagination.total }} total)
+    </span>
+    <div style="display:flex; gap: 0.4rem;">
+      <button class="btn btn-secondary btn-sm" [disabled]="pagination.current_page <= 1" (click)="goToPage(pagination.current_page - 1)">Prev</button>
+      <button class="btn btn-secondary btn-sm" [disabled]="pagination.current_page >= pagination.last_page" (click)="goToPage(pagination.current_page + 1)">Next</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3>{{ editing ? 'Edit Transaction' : 'New Transaction' }}</h3>
+
+    <div class="alert alert-error" *ngIf="formError">{{ formError }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="form-group">
+        <label>Type</label>
+        <select formControlName="type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <select formControlName="category_id">
+          <option [ngValue]="null" disabled>Select category</option>
+          <option *ngFor="let c of filteredCategoriesForForm" [ngValue]="c.id">{{ c.name }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number" step="0.01" formControlName="amount" placeholder="0.00" />
+      </div>
+
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" formControlName="transaction_date" />
+      </div>
+
+      <div class="form-group">
+        <label>Payment Mode</label>
+        <select formControlName="payment_mode">
+          <option *ngFor="let m of paymentModes" [value]="m">{{ m }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" formControlName="description" placeholder="Optional" />
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea formControlName="notes" rows="2" placeholder="Optional"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Tags (comma separated)</label>
+        <input type="text" formControlName="tagsInput" placeholder="e.g. travel, urgent" />
+      </div>
+
+      <div style="display:flex; gap: 0.5rem; justify-content:flex-end; margin-top: 1rem;">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

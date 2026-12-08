@@ -1,0 +1,46 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+.sidebar {
+  width: 230px;
+  background: #111827;
+  color: #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1rem;
+  flex-shrink: 0;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 1.75rem;
+  padding: 0 0.5rem;
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+nav a {
+  color: #d1d5db;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+nav a:hover { background: #1f2937; color: #fff; }
+nav a.active { background: #4f46e5; color: #fff; }
+.user-box {
+  border-top: 1px solid #1f2937;
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+.user-name { font-weight: 600; font-size: 0.9rem; }
+.user-email { color: #9ca3af; font-size: 0.78rem; margin-bottom: 0.6rem; }
+.content {
+  flex: 1;
+  padding: 2rem;
+  max-width: 1200px;
+}

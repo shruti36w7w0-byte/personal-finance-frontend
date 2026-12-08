@@ -1,0 +1,16 @@
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  padding: 1rem;
+}
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+}
+.auth-card h2 { font-size: 1.4rem; }
+.subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.25rem; }
+.switch-link { text-align: center; font-size: 0.85rem; margin-top: 1rem; color: var(--muted); }

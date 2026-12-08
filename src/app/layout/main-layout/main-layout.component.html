@@ -1,0 +1,19 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">💰 Finance Tracker</div>
+    <nav>
+      <a routerLink="/dashboard" routerLinkActive="active">📊 Dashboard</a>
+      <a routerLink="/transactions" routerLinkActive="active">💳 Transactions</a>
+      <a routerLink="/categories" routerLinkActive="active">🏷️ Categories</a>
+      <a routerLink="/budgets" routerLinkActive="active">🎯 Budgets</a>
+    </nav>
+    <div class="user-box">
+      <div class="user-name">{{ user?.name }}</div>
+      <div class="user-email">{{ user?.email }}</div>
+      <button class="btn btn-secondary btn-sm" (click)="logout()">Log out</button>
+    </div>
+  </aside>
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

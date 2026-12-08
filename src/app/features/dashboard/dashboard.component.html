@@ -1,0 +1,106 @@
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Your financial overview</p>
+  </div>
+  <div style="display:flex; gap:0.5rem;">
+    <select [(ngModel)]="selectedMonth" (ngModelChange)="changePeriod()">
+      <option *ngFor="let m of months; let i = index" [ngValue]="i + 1">{{ m }}</option>
+    </select>
+    <input type="number" [(ngModel)]="selectedYear" (ngModelChange)="changePeriod()" style="width: 90px;" />
+  </div>
+</div>
+
+<div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+<ng-container *ngIf="dashboard">
+  <div class="grid grid-4" style="margin-bottom: 1.25rem;">
+    <div class="card">
+      <div class="stat-label">Total Income</div>
+      <div class="stat-value" style="color: var(--success);">{{ dashboard.summary.total_income | number: '1.2-2' }}</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Total Expense</div>
+      <div class="stat-value" style="color: var(--danger);">{{ dashboard.summary.total_expense | number: '1.2-2' }}</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Balance</div>
+      <div class="stat-value">{{ dashboard.summary.balance | number: '1.2-2' }}</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Financial Health</div>
+      <div class="stat-value" style="font-size: 1.15rem;">{{ dashboard.financial_health }}</div>
+      <div class="stat-label">Savings: {{ dashboard.summary.savings_percentage }}%</div>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom: 1.25rem;">
+    <div class="card">
+      <h3>Income vs Expense Trend</h3>
+      <div style="height: 260px;">
+        <canvas #trendCanvas></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Expense by Category</h3>
+      <div style="height: 260px;">
+        <canvas #categoryCanvas></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Budget vs Actual</h3>
+      <div style="height: 260px;">
+        <canvas #budgetCanvas></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Payment Mode Distribution</h3>
+      <div style="height: 260px;">
+        <canvas #paymentCanvas></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Recent Transactions</h3>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Category</th><th>Amount</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of dashboard.recent_transactions">
+            <td>{{ t.transaction_date }}</td>
+            <td>{{ t.category?.name }}</td>
+            <td [style.color]="t.type === 'income' ? 'var(--success)' : 'var(--danger)'">
+              {{ t.type === 'income' ? '+' : '-' }}{{ t.amount | number: '1.2-2' }}
+            </td>
+          </tr>
+          <tr *ngIf="dashboard.recent_transactions.length === 0">
+            <td colspan="3" style="text-align:center; color: var(--muted);">No transactions this period.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Budget Utilization</h3>
+      <table>
+        <thead>
+          <tr><th>Category</th><th>Used</th><th>Remaining</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let b of dashboard.budget_utilization">
+            <td>{{ b.category }}</td>
+            <td>{{ b.usage_percentage }}%</td>
+            <td>{{ b.remaining_amount | number: '1.2-2' }}</td>
+          </tr>
+          <tr *ngIf="dashboard.budget_utilization.length === 0">
+            <td colspan="3" style="text-align:center; color: var(--muted);">No budgets set this period.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</ng-container>
+
+<p *ngIf="loading" style="color: var(--muted);">Loading dashboard...</p>

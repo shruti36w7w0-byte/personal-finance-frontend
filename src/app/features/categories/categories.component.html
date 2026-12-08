@@ -1,0 +1,87 @@
+<div class="page-header">
+  <div>
+    <h1>Categories</h1>
+    <p>Manage your income and expense categories</p>
+  </div>
+  <button class="btn btn-primary" (click)="openCreate()">+ New Category</button>
+</div>
+
+<div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+<div class="card">
+  <table *ngIf="!loading; else loadingTpl">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let category of categories">
+        <td>{{ category.name }}</td>
+        <td>
+          <span class="badge" [class.badge-income]="category.type === 'income'" [class.badge-expense]="category.type === 'expense'">
+            {{ category.type }}
+          </span>
+        </td>
+        <td>
+          <span class="badge" [class.badge-active]="category.status === 'active'" [class.badge-inactive]="category.status === 'inactive'">
+            {{ category.status }}
+          </span>
+        </td>
+        <td>
+          <button class="btn btn-secondary btn-sm" (click)="openEdit(category)">Edit</button>
+          <button class="btn btn-danger btn-sm" (click)="remove(category)" style="margin-left: 6px;">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="categories.length === 0">
+        <td colspan="4" style="text-align:center; color: var(--muted); padding: 2rem;">
+          No categories yet. Create one to get started.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <ng-template #loadingTpl>
+    <p style="color: var(--muted);">Loading categories...</p>
+  </ng-template>
+</div>
+
+<div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3>{{ editing ? 'Edit Category' : 'New Category' }}</h3>
+
+    <div class="alert alert-error" *ngIf="formError">{{ formError }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" formControlName="name" placeholder="e.g. Groceries" />
+      </div>
+
+      <div class="form-group">
+        <label>Type</label>
+        <select formControlName="type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Status</label>
+        <select formControlName="status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap: 0.5rem; justify-content:flex-end; margin-top: 1rem;">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
